@@ -4,7 +4,21 @@ import { promises as fs } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import { createGroupServer } from './server.mjs';
+
+test('CLI entry point runs through a symlinked release directory', async t => {
+  const base = await fs.mkdtemp(path.join(tmpdir(), 'lulupet-cli-'));
+  t.after(() => fs.rm(base, { recursive: true, force: true }));
+  const current = path.join(base, 'current');
+  await fs.symlink(path.dirname(fileURLToPath(import.meta.url)), current, 'dir');
+  const { stdout, stderr } = await promisify(execFile)(process.execPath,
+    [path.join(current, 'server.mjs'), '--help'], { timeout: 5_000 });
+  assert.match(stdout, /node server\.mjs \[--host 127\.0\.0\.1\]/);
+  assert.equal(stderr, '');
+});
 
 async function fixture(t, { rateLimits = false } = {}) {
   const base = await fs.mkdtemp(path.join(tmpdir(), 'lulupet-group-'));

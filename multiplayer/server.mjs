@@ -458,7 +458,10 @@ export async function createGroupServer({ dataDir = path.join(HERE, 'data'), web
   };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// A deployment's "current" directory may be a symlink to a release. Node normally resolves
+// import.meta.url, while argv retains the launch path; compare real files, not those spellings.
+const invokedFile = process.argv[1] ? await fs.realpath(process.argv[1]).catch(() => null) : null;
+if (invokedFile && invokedFile === await fs.realpath(fileURLToPath(import.meta.url))) {
   const options = { host: '127.0.0.1', port: 8765 };
   try {
     for (let i = 2; i < process.argv.length; i++) {
