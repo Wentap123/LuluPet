@@ -1,0 +1,34 @@
+# Include inside a dedicated HTTPS server {} for LuluPet, at the origin root.
+# This is not a drop-in snippet for a shared site's existing location /.
+client_max_body_size 16k;
+client_body_timeout 15s;
+
+location = / {
+    return 302 /group.html;
+}
+
+# Creation is deliberately not a public registration endpoint. Bootstrap the owner through an SSH
+# tunnel to 127.0.0.1:8765; invited friends can still use /join and existing members can use /attach.
+location = /api/group/rooms {
+    default_type application/json;
+    return 403 '{"error":{"code":"creation_closed","message":"Public room creation is closed; join with an invitation."}}';
+}
+
+location = /api/group/events {
+    include @NGINX_SNIPPET_DIR@/lulupet-proxy-common.conf;
+    proxy_buffering off;
+    gzip off;
+    add_header X-Accel-Buffering no always;
+    # The service sends a heartbeat every 15 s. The 90 s timeout above applies to idle reads,
+    # not to the full stream lifetime. Authorization stays in the request header.
+}
+
+location ~ ^/api/group/(join|attach)$ {
+    limit_req zone=lulupet_entry burst=5 nodelay;
+    limit_req_status 429;
+    include @NGINX_SNIPPET_DIR@/lulupet-proxy-common.conf;
+}
+
+location / {
+    include @NGINX_SNIPPET_DIR@/lulupet-proxy-common.conf;
+}

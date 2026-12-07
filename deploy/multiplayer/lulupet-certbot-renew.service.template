@@ -1,0 +1,12 @@
+[Unit]
+Description=Renew the LuluPet certificate and reload nginx after success
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Certificate renewal runs as the system administrator so it can update root-owned key files.
+# The LuluPet application itself always runs as SERVICE_USER in its separate unit.
+ExecStart=@CERTBOT_BINARY@ renew --non-interactive --quiet --cert-name @CERT_NAME@ --deploy-hook @RELOAD_HOOK@
+TimeoutStartSec=15min
+UMask=0077

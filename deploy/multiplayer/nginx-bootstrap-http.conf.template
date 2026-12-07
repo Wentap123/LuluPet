@@ -1,0 +1,18 @@
+# Temporary HTTP-only virtual host for the first webroot ACME challenge.
+# Use this OR the final nginx-site.conf, never both for the same host/listener.
+# If an appropriate HTTP vhost already exists, merge only the challenge location into it.
+server {
+    listen 80;
+    server_name @PUBLIC_HOST@;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root @ACME_WEBROOT@;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+
+    location / {
+        default_type text/plain;
+        return 503 "HTTPS setup is not complete.\n";
+    }
+}

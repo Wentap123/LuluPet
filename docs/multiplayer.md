@@ -148,6 +148,26 @@ LULU_GROUP_TEST_URL=http://127.0.0.1:8766/api/group swift run LuluGroupTests
 
 上述检查全部通过；原逻辑测试和最终打包 App 的 6 项检查已在完整素材到位后复跑。它们不替代真实多机网络、休眠恢复和长期运行验证；后续修改请按实际复跑结果更新此记录。
 
+### 部署后的最小验收
+
+把示例地址替换为实际服务的最终 HTTPS 地址，执行：
+
+```sh
+node scripts/check_group_service.mjs https://pets.example.com
+```
+
+脚本需要 Node.js 22 或更新，无第三方依赖。默认只发送 GET：检查 `group.html` 是多人入口，以及 `/api/group/state`、`/api/group/events` 在没有凭据时返回 401，共 3 项，不会创建小院。服务根地址、反向代理路径前缀和完整 `/api/group` 地址均可作为参数。
+
+需要验证实际写入时，必须显式加上 `--exercise`：
+
+```sh
+node scripts/check_group_service.mjs https://pets.example.com --exercise
+```
+
+此模式额外新建一个测试小院及三名成员，发送一条私信，核对第三人隔离、已读和移除成员后的撤权，共 7 项检查。**测试小院和消息会保留在服务端**，当前 API 没有删除房间的接口；不要把此模式作为持续轮询。脚本不保存或输出登录令牌、邀请口令及原始响应体。
+
+HTTPS 使用 Node 正常的证书与主机名校验，不跟随重定向，也不提供跳过证书校验的参数；设置了 `NODE_TLS_REJECT_UNAUTHORIZED=0` 时会直接拒绝运行。HTTP 地址可用于本机或可信局域网联调，不能据此认定公网 TLS 已验证。退出码为 `0` 全部通过、`1` 验收失败、`2` 参数或环境不正确。这是部署后的快速检查，不替代上面的完整回归和原生界面验证。
+
 ## 素材与分发
 
 代码继续遵循原项目 [LICENSE](../LICENSE)。角色及动画素材的版权和使用范围仍以原 [NOTICE.md](../NOTICE.md) 为准，素材不属于 MIT 授权范围；本原型没有取得新的素材授权。不要把包含这些素材的预览包当作可以商业发行的产品。

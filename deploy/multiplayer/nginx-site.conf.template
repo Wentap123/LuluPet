@@ -1,0 +1,29 @@
+# Include in nginx's http {} context. Do not replace the machine's nginx.conf.
+# Requires the existing nginx installation, a rendered nginx-http.conf, and issued TLS files.
+server {
+    listen 80;
+    server_name @PUBLIC_HOST@;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root @ACME_WEBROOT@;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+
+    location / {
+        return 308 https://@PUBLIC_HOST@$request_uri;
+    }
+}
+
+server {
+    # For an IP certificate, clients may omit SNI. After reviewing existing listeners, replace
+    # TLS_DEFAULT_SERVER with default_server if this is to be the default certificate on :443.
+    # Otherwise replace it with the empty string. Never create a second default for one socket.
+    listen 443 ssl @TLS_DEFAULT_SERVER@;
+    server_name @PUBLIC_HOST@;
+    ssl_certificate @TLS_FULLCHAIN@;
+    ssl_certificate_key @TLS_PRIVATE_KEY@;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    include @NGINX_SNIPPET_DIR@/lulupet-locations.conf;
+}

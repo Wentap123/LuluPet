@@ -1,0 +1,4 @@
+# Include once inside nginx's http {} context, not inside a server block.
+# This uses nginx's peer address. If another CDN/proxy is later introduced, review trusted real-IP
+# configuration first; never blindly trust a client-provided X-Forwarded-For header.
+limit_req_zone $binary_remote_addr zone=lulupet_entry:1m rate=6r/m;

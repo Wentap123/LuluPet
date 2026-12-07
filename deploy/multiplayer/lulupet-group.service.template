@@ -1,0 +1,46 @@
+[Unit]
+Description=LuluPet private group service
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=@SERVICE_USER@
+Group=@SERVICE_GROUP@
+WorkingDirectory=@APP_DIR@
+ExecStart=@NODE_BINARY@ @APP_DIR@/multiplayer/server.mjs --host 127.0.0.1 --port 8765 --data @DATA_DIR@
+Restart=on-failure
+RestartSec=5s
+KillSignal=SIGTERM
+KillMode=control-group
+TimeoutStopSec=60s
+UMask=0077
+Environment=NODE_ENV=production
+
+# The application owns only DATA_DIR. Code and static assets remain read-only.
+# APP_DIR, DATA_DIR and NODE_BINARY must be outside /home, /root and /run/user.
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=@DATA_DIR@
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+AmbientCapabilities=
+LockPersonality=yes
+LimitNOFILE=4096
+TasksMax=64
+# Starting budget for a small friend group; review measured usage before changing it.
+MemoryMax=512M
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=lulupet-group
+
+[Install]
+WantedBy=multi-user.target

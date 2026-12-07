@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+# Install a rendered, root-owned executable copy. Called only after a successful Certbot renewal.
+"@NGINX_BINARY@" -t
+exec "@SYSTEMCTL_BINARY@" reload "@NGINX_UNIT@"
