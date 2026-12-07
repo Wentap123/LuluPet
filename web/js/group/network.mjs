@@ -1,4 +1,4 @@
-import { SSEDecoder, reconcileOutbox, sessionKey } from "./core.mjs";
+import { SSEDecoder, reconcileOutbox, sessionKey, secureUUID } from "./core.mjs";
 
 export async function request(path, { token, body, signal } = {}) {
   const response = await fetch(`/api/group${path}`, {
@@ -27,7 +27,7 @@ export class GroupConnection {
   api(path, body) { return request(path, { token: this.session.token, body }); }
   save() { this.storage.setItem(this.outboxKey, JSON.stringify(this.pending)); this.onPending?.(this.pending); }
   enqueue({ to, kind, text = "" }) {
-    const msg = { clientId: crypto.randomUUID(), from: this.session.memberId, to, kind, text, createdAt: Date.now() };
+    const msg = { clientId: secureUUID(), from: this.session.memberId, to, kind, text, createdAt: Date.now() };
     this.pending.push(msg); this.save(); this.flush(); return msg;
   }
   snapshot(data) {

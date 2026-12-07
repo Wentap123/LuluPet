@@ -1,4 +1,4 @@
-import { VisitQueue, messageLabel, conversation, sessionKey } from "./core.mjs";
+import { VisitQueue, messageLabel, conversation, sessionKey, secureUUID } from "./core.mjs";
 import { GroupConnection, request } from "./network.mjs";
 import { SpritePlayer } from "../ui/world/sprite.js";
 import { createCatalog } from "../ui/world/catalog.js";
@@ -9,7 +9,7 @@ const profile = (params.get("profile") || "default").replace(/[^a-zA-Z0-9_-]/g, 
 const storageKey = `lulupet.group.session.${profile}`;
 const deviceKey = `lulupet.group.device.${profile}`;
 let deviceId = sessionStorage.getItem(deviceKey);
-if (!deviceId) { deviceId = crypto.randomUUID(); sessionStorage.setItem(deviceKey, deviceId); }
+if (!deviceId) { deviceId = secureUUID(); sessionStorage.setItem(deviceKey, deviceId); }
 let session, connection, visits, state, selectedId, pending = [], mode = "create", closeVisit;
 let share = {}, removeId, toastTimer, paintKey = "", sceneEpoch = 0;
 const players = new Map();

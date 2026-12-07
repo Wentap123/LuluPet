@@ -1,12 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { VisitQueue, SSEDecoder, conversation, reconcileOutbox } from "../js/group/core.mjs";
+import { VisitQueue, SSEDecoder, conversation, reconcileOutbox, secureUUID } from "../js/group/core.mjs";
 import { GroupConnection } from "../js/group/network.mjs";
 
 const msg = (id, from, seq, extra = {}) => ({ id, from, to: "alice", seq, character: "lulu", kind: "text", text: from, ...extra });
 const deferred = () => { let resolve; const promise = new Promise((r) => { resolve = r; }); return { promise, resolve }; };
 const tick = () => new Promise((r) => setImmediate(r));
 const memory = () => { const data = new Map(); return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) }; };
+
+test("LAN HTTP generates secure UUIDv4 when crypto.randomUUID is unavailable", () => {
+  let calls = 0;
+  const id = secureUUID({ getRandomValues(bytes) { calls++; for (let i = 0; i < bytes.length; i++) bytes[i] = i; return bytes; } });
+  assert.equal(id, "00010203-0405-4607-8809-0a0b0c0d0e0f");
+  assert.equal(calls, 1);
+  assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.equal(secureUUID({ randomUUID: () => "native-uuid" }), "native-uuid");
+  assert.throws(() => secureUUID({}), /安全随机数/);
+});
 
 test("two senders with the same pet remain distinct and are presented serially", async () => {
   const first = deferred(), shown = [], reads = [];
