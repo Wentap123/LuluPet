@@ -23,7 +23,8 @@ redirectLogsIfLaunchedByLaunchd()
 MainActor.assumeIsolated {
     let app = NSApplication.shared
     app.setActivationPolicy(.accessory)
-    let delegate = AppDelegate()
+    let multiplayer = CommandLine.arguments.contains("--multiplayer") || Bundle.main.bundleIdentifier == "com.lulupet.friends.prototype"
+    let delegate: any NSApplicationDelegate = multiplayer ? GroupAppDelegate() : AppDelegate()
     app.delegate = delegate
     // SIGTERM (logout, `kill`, shutdown) goes through a normal terminate so we can sign off presence.
     signal(SIGTERM, SIG_IGN)

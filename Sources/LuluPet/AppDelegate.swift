@@ -433,6 +433,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if options.selftestPaste { DispatchQueue.main.async { [weak self] in self?.runPasteSelfTest() } }
         statusMenu = StatusMenu()
         statusMenu.onSettings = { [weak self] in self?.openSettings() }
+        statusMenu.onMultiplayer = {
+            let process = Process()
+            process.executableURL = Bundle.main.executableURL ?? URL(fileURLWithPath: CommandLine.arguments[0])
+            process.arguments = ["--multiplayer"]
+            do { try process.run(); NSApp.terminate(nil) }
+            catch { NSAlert(error: error).runModal() }
+        }
         statusMenu.onChangeOutfit = { [weak self] in self?.changeOutfit() }
         statusMenu.onTogglePin = { [weak self] in self?.togglePin() }
         statusMenu.onOutfitBack = { [weak self] in self?.outfitBack() }

@@ -107,7 +107,9 @@ enum PlaceGeocoder {
 
     static func place(for location: CLLocation) async -> WeatherPlace? {
         let c = location.coordinate
+        #if compiler(>=6.2)
         if #available(macOS 26, *), let p = await mapKitPlace(location) { return p }
+        #endif
         guard let mark = try? await CLGeocoder().reverseGeocodeLocation(location, preferredLocale: locale).first else { return nil }
         guard let name = [mark.locality, mark.subAdministrativeArea, mark.administrativeArea, mark.name].compactMap({ $0 }).first(where: { !$0.isEmpty }) else { return nil }
         return WeatherPlace(name: name, admin: mark.administrativeArea, country: mark.country, latitude: c.latitude, longitude: c.longitude,
@@ -115,6 +117,8 @@ enum PlaceGeocoder {
     }
 
     /// macOS 26: `CLGeocoder` is deprecated there; MapKit's reverse geocoding request replaces it.
+    // Xcode 16's SDK does not declare this API, even with a runtime availability guard.
+    #if compiler(>=6.2)
     @available(macOS 26, *)
     private static func mapKitPlace(_ location: CLLocation) async -> WeatherPlace? {
         guard let request = MKReverseGeocodingRequest(location: location) else { return nil }
@@ -125,4 +129,5 @@ enum PlaceGeocoder {
         return WeatherPlace(name: name, admin: nil, country: item.addressRepresentations?.regionName, latitude: c.latitude, longitude: c.longitude,
                             timezone: (item.timeZone ?? .current).identifier)
     }
+    #endif
 }

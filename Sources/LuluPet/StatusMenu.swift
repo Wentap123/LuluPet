@@ -11,6 +11,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     var onOutfitBack: (() -> Void)?
     var onChooseOutfit: ((String) -> Void)?
     var onSettings: (() -> Void)?
+    var onMultiplayer: (() -> Void)?
     /// v0.13: 「更新日志…」 / 「待设置（N）」.
     var onWhatsNew: (() -> Void)?
     var onSetupTodos: (() -> Void)?
@@ -217,6 +218,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         let settings = NSMenuItem(title: "设置…", action: #selector(openSettings), keyEquivalent: ",")
         settings.target = self
         menu.addItem(settings)
+        let multiplayer = NSMenuItem(title: "小伙伴 · 多人联机…", action: #selector(openMultiplayer), keyEquivalent: "")
+        multiplayer.target = self
+        menu.addItem(multiplayer)
         setupTodosItem.target = self
         setupTodosItem.isHidden = true
         menu.addItem(setupTodosItem)
@@ -613,6 +617,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     @objc private func peek() { onPeek?() }
     @objc private func pingUpgrade() { onPingUpgrade?() }
     @objc private func openSettings() { onSettings?() }
+    @objc private func openMultiplayer() { onMultiplayer?() }
     @objc private func openWhatsNew() { onWhatsNew?() }
     @objc private func checkUpdate() { onCheckUpdate?() }
     @objc private func updateTapped() { onUpdateTapped?() }

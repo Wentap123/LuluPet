@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="theme-color" content="#f5f1e8">
+  <title>噜噜小院 · 好友一起住</title>
+  <link rel="icon" href="icons/favicon-32.png">
+  <link rel="stylesheet" href="js/group/style.css">
+  <script type="module" src="js/group/app.js"></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="group.html"><span class="brand-icon">🍊</span><span>噜噜小院<small>让想念，串个门。</small></span></a><div class="connection" id="connection" role="status"><i></i><span>好友一起住</span></div></header>
+  <main>
+    <section id="welcome" class="welcome">
+      <div class="welcome-story"><span class="eyebrow">A LITTLE PLACE FOR US</span><h1>各自忙碌，<br>也能常常见面。</h1><p>把好友请进小院。让你的小水豚走过去，<br>捎一句话，送一颗心，或者只是看看 TA。</p><div class="welcome-pet"><canvas id="welcome-canvas" aria-label="噜噜"></canvas><span class="fallback-pet">🍊</span><span class="hello-bubble">今天也想和你待一会儿</span></div><span class="story-note">最多 10 位好友 · 每人一个位置 · 一次一位来访</span></div>
+      <div class="welcome-form"><div class="form-tabs" role="tablist" aria-label="进入小院"><button class="selected" data-mode="create" role="tab" aria-selected="true">创建小院</button><button data-mode="join" role="tab" aria-selected="false">接受邀请</button><button data-mode="attach" role="tab" aria-selected="false">我的新设备</button></div><h2 id="form-title">先给自己留个位置</h2><p id="form-description" class="muted">创建后，把邀请发给你在意的人。</p><form id="entry-form">
+        <label id="room-field">小院名字<input name="roomName" maxlength="60" placeholder="比如：橘子汽水小院" value="我们的橘子小院" required></label>
+        <label id="invite-field" hidden>好友给你的邀请码<input name="inviteCode" autocomplete="off" placeholder="粘贴邀请码"></label>
+        <label id="device-field" hidden>设备连接码<input name="deviceCode" autocomplete="off" placeholder="在已登录设备里获取"></label>
+        <label id="name-field">大家怎么称呼你<input name="name" maxlength="40" autocomplete="nickname" placeholder="你的昵称" required></label>
+        <fieldset id="character-field"><legend>选一只陪你的水豚</legend><div class="character-options"><label><input type="radio" name="character" value="lulu" checked><span><b>🍊 噜噜</b><small>安静陪在你身边</small></span></label><label><input type="radio" name="character" value="lumei"><span><b>🌸 噜妹</b><small>一起收集小快乐</small></span></label></div></fieldset>
+        <p id="entry-error" class="error" role="alert" hidden></p><button class="primary entry-submit" type="submit" id="entry-submit">开门，欢迎你 <span>↗</span></button>
+      </form><p class="form-note">昵称和宠物可以相同，每个人都有自己的独立身份。</p></div>
+    </section>
+    <section id="home" class="home" hidden>
+      <aside class="sidebar"><div class="room-head"><span class="eyebrow">OUR LITTLE GARDEN</span><h1 id="room-title">我们的小院</h1><p id="member-count" class="muted"></p></div><div class="side-label">小院里的朋友</div><nav id="members" aria-label="选择好友"></nav><div class="sidebar-bottom"><button id="invite-button" class="secondary">＋ 邀请好友</button><button id="device-button" class="text-button">连接我的另一台设备</button><button id="switch-button" class="text-button muted">切换小院</button></div></aside>
+      <div class="main-panel"><section class="garden" aria-label="宠物小院"><div class="garden-heading"><span class="eyebrow">慢一点，陪伴久一点</span><div id="queue-status" class="queue-status" role="status">小院很安静</div></div><div class="garden-decoration sun"></div><div class="garden-decoration hill"></div><div class="garden-decoration hill small"></div><div class="stage" id="stage"><div id="self-pet" class="pet self"><canvas id="self-canvas"></canvas><span class="fallback-pet">🍊</span><span class="pet-name" id="self-name"></span></div><div id="visitor-pet" class="pet visitor" hidden><canvas id="visitor-canvas"></canvas><span class="fallback-pet">🍊</span><span class="pet-name" id="visitor-name"></span></div><div id="visit-bubble" class="visit-bubble" hidden><span id="visit-from"></span><p id="visit-text"></p><button id="visit-done" class="text-button">收到啦 ✓</button></div><div class="ground"></div><span class="plant plant-one">✳</span><span class="plant plant-two">✳</span></div><p id="garden-caption" class="garden-caption">你的水豚在这里，等一句来自好友的问候。</p></section>
+        <section class="conversation"><header class="conversation-head"><div><span class="eyebrow">捎句话给 TA</span><h2 id="peer-title">邀请朋友来坐坐</h2></div><span id="peer-status" class="muted"></span></header><div id="messages" class="messages" role="log" aria-label="消息记录" aria-live="polite"></div><form id="compose-form" class="compose"><label class="sr-only" for="compose-text">给好友的话</label><textarea id="compose-text" rows="2" maxlength="500" placeholder="说点什么，让小水豚替你送过去…" disabled></textarea><div class="compose-actions"><div class="quick-actions"><button id="poke-button" type="button" disabled>♡ <span>送爱心</span></button><button id="visit-button" type="button" disabled>⌂ <span>去串门</span></button></div><button class="primary" id="send-button" type="submit" disabled>让它送过去 ↗</button></div></form><p id="pending-status" class="pending-status" role="status"></p></section>
+      </div>
+    </section>
+  </main>
+  <dialog id="share-dialog"><button class="dialog-close" id="dialog-close" aria-label="关闭">×</button><span class="eyebrow" id="share-eyebrow">YOU'RE INVITED</span><h2 id="share-title">给好友留了一个位置</h2><p id="share-description" class="muted"></p><code id="share-code"></code><button id="copy-code" class="primary">复制邀请码</button><button id="copy-link" class="secondary">复制邀请链接</button><p id="share-note" class="form-note"></p></dialog>
+  <dialog id="remove-dialog"><h2>请这位好友离开小院？</h2><p id="remove-description" class="muted"></p><div class="dialog-actions"><button id="remove-cancel" class="secondary">再想想</button><button id="remove-confirm" class="primary">确认移除</button></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

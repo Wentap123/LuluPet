@@ -11,6 +11,7 @@ let package = Package(
         .executableTarget(name: "LuluPet", dependencies: ["LuluCore", "LuluSync"]),
         // No Xcode on this machine, so XCTest/swift-testing are unavailable: tests are a plain executable.
         .executableTarget(name: "LuluCoreTests", dependencies: ["LuluCore", "LuluSync"]),
+        .executableTarget(name: "LuluGroupTests", dependencies: ["LuluCore", "LuluSync"]),
     ],
     swiftLanguageModes: [.v5]
 )
